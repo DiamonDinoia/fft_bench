@@ -3,7 +3,7 @@ FFTW3 run in FFTW_MEASURE mode. FFTW_PATIENT is death, and I wanted to give it a
 
 | MKL      | FFTW   | KISS             | Pocket   | DUCC              | Sleef         | Admiral |
 |----------|--------|------------------|----------|-------------------|---------------|---------|
-| 2026.0.0 | 3.3.11 | v131-101-ge5e3fac| 81d171a6 | 0.41.1-72-g9919ab6| 3.9.0-41-g7623d6c | b2bf2d3 |
+| 2026.0.0 | 3.3.11 | v131-101-ge5e3fac| 81d171a6 | 0.41.1-72-g9919ab6| 3.9.0-41-g7623d6c | fa19975 |
 
 FFTW3, MKL and gcc come from the cluster's Lmod modules (`modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0`); the module's FFTW3 carries the
 OpenMP threading library, which `fftw3_omp_bench` links. Machines: Intel Xeon Platinum 8362 (icelake), AMD EPYC 7742 (rome), AMD EPYC 9474F (genoa).
@@ -92,11 +92,25 @@ knob against a per-cell serial reference (`fi/probe/mkl_thread_probe.cpp`, 1-D 2
 rome 0.99x with the declaration against 6.03x without it, genoa 0.98x against 22.99x, icelake
 25.02x either way; unchanged under `MKL_THREADING_LAYER=GNU` and `=INTEL`. The arm now sets
 `DFTI_THREAD_LIMIT`. Every mkl-omp number for rome and genoa in the 2026-09-16 sweep is
-therefore invalid, and the multi-threaded charts below still carry it until the next sweep.
+therefore invalid.
 
-Session caveat (2026-09-01 measurements): the genoa round ran on a uniformly slower
-node (every library moved; admiral least of all), which flatters admiral's MT ratios
-on genoa this round. The rankings are the stable content.
+The charts come from the 2026-12-11 sweep, one node per machine (Slurm jobs: rome 7667002,
+genoa 7667145, icelake 7667267). The admiral arms ran again at fa19975 in one job per machine
+(rome 7667592, genoa 7667603, icelake 7667600), on another node of the same class. On genoa,
+pocket_bench on that node reads 0.995 of the sweep node's time (geomean over 18 cells). On
+all three classes, admiral cells under 50 us read 1.00 of the same commit on a third node
+(rome 0.997, genoa 1.005, icelake 1.004). One genoa node read 1.29 in that check and was
+excluded.
+
+Speedup of each threaded arm over its serial arm in this sweep, geomean over the cells the
+library runs. Without the binding, threaded fftw3 and sleef are still slower than serial on
+rome:
+
+| machine | mkl | fftw3 | sleef | ducc | admiral |
+|---|---|---|---|---|---|
+| icelake | 3.78 | 0.93 | 1.80 | 1.71 | 2.45 |
+| rome | 1.00 | 0.15 | 0.35 | 1.35 | 2.05 |
+| genoa | 2.19 | not run | 1.01 | 1.69 | 3.02 |
 
 Note that KISS has openmp enabled, but I didn't do a separate build for it. Given its
 performance, I am happy to ignore it. Pocket is single-threaded only. So the
@@ -108,9 +122,6 @@ multi-threaded plots carry mkl, fftw3, ducc, sleef and admiral.
 ![](fi/1d_c2c_mt_genoa.png)
 
 ### 2D
-The AMD mkl-omp curves below are the serial times, not a threading pathology: see the
-`DFTI_NUMBER_OF_USER_THREADS` entry above. They are redrawn with the next sweep.
-
 ![](fi/2d_c2c_mt_icelake.png)
 ![](fi/2d_c2c_mt_rome.png)
 ![](fi/2d_c2c_mt_genoa.png)
