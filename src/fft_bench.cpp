@@ -76,6 +76,9 @@ struct bench_allocator {
 template <typename T>
 using bench_vector = std::vector<T, bench_allocator<T>>;
 
+// Every arm makes one untimed call before its timed loop. admiral completes its plan on the
+// first call and ducc fills its plan cache there, so the loop times the steady call.
+
 // Every arm reaches here, so this is where the shared allocation is proved rather than assumed:
 // an arm that acquires its buffers anywhere else shows up as a nonzero residue and stops the run.
 void check_alignment(const void *in, const void *out) {
@@ -151,6 +154,7 @@ static void run_fft(benchmark::State &state) {
     DftiSetValue(p, DFTI_PLACEMENT, DFTI_NOT_INPLACE);
     if (DftiCommitDescriptor(p) != 0) std::abort();
 
+    DftiComputeForward(p, in, out);
     for (auto _ : state)
         DftiComputeForward(p, in, out);
 
@@ -179,6 +183,7 @@ static void run_fft_f32(benchmark::State &state) {
     DftiSetValue(p, DFTI_PLACEMENT, DFTI_NOT_INPLACE);
     if (DftiCommitDescriptor(p) != 0) std::abort();
 
+    DftiComputeForward(p, in, out);
     for (auto _ : state)
         DftiComputeForward(p, in, out);
 
@@ -206,6 +211,7 @@ static void run_fft(benchmark::State &state) {
 #endif
     fftw_plan p = fftw_plan_dft(dim, n, in, out, FFTW_FORWARD, FFTW_MEASURE);
 
+    fftw_execute(p);
     for (auto _ : state)
         fftw_execute(p);
 
@@ -233,6 +239,7 @@ static void run_fft_f32(benchmark::State &state) {
 #endif
     fftwf_plan p = fftwf_plan_dft(dim, n, in, out, FFTW_FORWARD, FFTW_MEASURE);
 
+    fftwf_execute(p);
     for (auto _ : state)
         fftwf_execute(p);
 
@@ -255,6 +262,7 @@ static void run_fft(benchmark::State &state) {
     else if constexpr (dim == 2)
         p = SleefDFT_double_init2d(N_per_dim, N_per_dim, in, out, SLEEF_MODE_FORWARD);
 
+    SleefDFT_double_execute(p, NULL, NULL);
     for (auto _ : state)
         SleefDFT_double_execute(p, NULL, NULL);
 
@@ -277,6 +285,7 @@ static void run_fft_f32(benchmark::State &state) {
     else if constexpr (dim == 2)
         p = SleefDFT_float_init2d(N_per_dim, N_per_dim, in, out, SLEEF_MODE_FORWARD);
 
+    SleefDFT_float_execute(p, NULL, NULL);
     for (auto _ : state)
         SleefDFT_float_execute(p, NULL, NULL);
 
@@ -294,6 +303,7 @@ static void run_fft(benchmark::State &state) {
     initialize_arrays(N, in, out);
 
     cfft_plan p = make_cfft_plan(N);
+    cfft_forward(p, in, 1.0);
     for (auto _ : state)
         cfft_forward(p, in, 1.0);
 
@@ -308,6 +318,7 @@ static void run_fft(benchmark::State &state) {
     initialize_arrays(N, (double *)in, (double *)out);
     kiss_fft_cfg p = kiss_fft_alloc(N, 0, NULL, NULL);
 
+    kiss_fft(p, in, out);
     for (auto _ : state)
         kiss_fft(p, in, out);
 
@@ -334,6 +345,7 @@ static void run_fft(benchmark::State &state) {
     size_t n_threads = 1;
 #endif
 
+    ducc0::c2c(in, out, axes, true, 1., n_threads);
     for (auto _ : state)
         ducc0::c2c(in, out, axes, true, 1., n_threads);
 }
@@ -358,6 +370,7 @@ static void run_fft_f32(benchmark::State &state) {
     size_t n_threads = 1;
 #endif
 
+    ducc0::c2c(in, out, axes, true, 1.f, n_threads);
     for (auto _ : state)
         ducc0::c2c(in, out, axes, true, 1.f, n_threads);
 }
@@ -379,6 +392,7 @@ static void run_fft(benchmark::State &state) {
 #endif
     const admiral::plan<double> p(shape, {.nthreads = n_threads, .eff = admiral::effort::measure});
 
+    p.forward(vin.data(), vout.data());
     for (auto _ : state)
         p.forward(vin.data(), vout.data());
 }
@@ -398,6 +412,7 @@ static void run_fft_f32(benchmark::State &state) {
 #endif
     const admiral::plan<float> p(shape, {.nthreads = n_threads, .eff = admiral::effort::measure});
 
+    p.forward(vin.data(), vout.data());
     for (auto _ : state)
         p.forward(vin.data(), vout.data());
 }

@@ -8,6 +8,11 @@ FFTW3 run in FFTW_MEASURE mode. FFTW_PATIENT is death, and I wanted to give it a
 FFTW3, MKL and gcc come from the cluster's Lmod modules (`modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0`); the module's FFTW3 carries the
 OpenMP threading library, which `fftw3_omp_bench` links. Machines: Intel Xeon Platinum 8362 (icelake), AMD EPYC 7742 (rome), AMD EPYC 9474F (genoa).
 
+Every arm makes one untimed call between plan construction and the timed loop. Since
+admiral 7e62210 the plan builds on its first call, and ducc fills its plan cache there.
+Without that call, a cell that runs one iteration times the first call: on genoa, 1-D 2^23
+f64 admiral read 67 ns/pt without it and 8.3 ns/pt with it.
+
 ## Single threaded results
 ### 1D
 ![](fi/1d_c2c_st_icelake.png)
