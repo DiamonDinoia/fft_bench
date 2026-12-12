@@ -8,7 +8,7 @@
 #
 #   fi/probe/submit_large_route.sh [--check]
 #
-#   ADM_REF=<ref>      yafft revision to probe (default master tip;
+#   ADM_REF=<ref>      yafft revision to probe (required;
 #                      resolved to a full sha HERE, exported, and stamped into
 #                      every output filename; the manager records the exact
 #                      integrated sha in the submit note)
@@ -43,7 +43,7 @@ CLASSES=(rome icelake genoa)
 declare -A ARCH_OF=([rome]=znver2 [icelake]=icelake-server [genoa]=znver4)
 declare -A CAP_OF=([rome]=128 [icelake]=64 [genoa]=96)
 YAFFT_SRC=${YAFFT_SRC:-/mnt/home/mbarbone/repos/yafft}
-ADM_REF=${ADM_REF:-master}
+ADM_REF=${ADM_REF:?set ADM_REF to the admiral commit to probe}
 RESULTS_DIR=${RESULTS_DIR:-$SELF/results}
 MEM_REPO=${MEM_REPO:-/mnt/home/mbarbone/repos/memory}
 WI2C_CPUS=${WI2C_CPUS:-2}

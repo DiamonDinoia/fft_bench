@@ -13,16 +13,15 @@
 #                       tiny_ab x2      the flat_tiny N=8 W=8 leaf on icelake and genoa
 #   submit_all.sh       the 3-host standings sweep, 18 charts
 #
-# The standings sweep measures ADMIRAL_REF, which defaults to the yafft checkout's master.
-# Item 0 (auto thread election) is committed on `fix/auto-thread-election` and NOT on master,
-# so the default below points there. Change it once that branch merges.
+# The standings sweep measures ADMIRAL_REF, which is required: a local branch in the yafft
+# checkout goes stale.
 set -uo pipefail
 
 FI=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 MODE=${1:-submit}
 case "$MODE" in --check|submit) ;; *) echo "usage: $0 [--check]" >&2; exit 1 ;; esac
 
-export ADMIRAL_REF=${ADMIRAL_REF:-fix/auto-thread-election}
+export ADMIRAL_REF=${ADMIRAL_REF:?set ADMIRAL_REF to the admiral commit to benchmark}
 echo "=== ADMIRAL_REF=$ADMIRAL_REF"
 
 # Only submit_all.sh resolves the ref, so on 2026-09-11 the counter jobs were built against

@@ -7,7 +7,8 @@
 #   fi/submit_all.sh             the same, then submit the three jobs
 #   fi/submit_all.sh --plots     regenerate the charts from whatever jsons are present
 #
-#   ADMIRAL_REF=<ref>  which admiral to benchmark (default: master of the yafft checkout)
+#   ADMIRAL_REF=<ref>  which admiral to benchmark, resolved in the yafft checkout (required
+#                      except for --plots: a local branch there goes stale)
 #   JOBS=<n>           build width (default 8; the bench TUs peak near 3.2 GB each)
 set -uo pipefail
 
@@ -15,7 +16,6 @@ REPO=/mnt/home/mbarbone/repos/fft_bench
 YAFFT=/mnt/home/mbarbone/repos/yafft
 FI="$REPO/fi"
 JOBS=${JOBS:-8}
-ADMIRAL_REF=${ADMIRAL_REF:-master}
 
 declare -A ARCH_OF=([rome]=znver2 [icelake]=icelake-server [genoa]=znver4)
 CLASSES=(rome icelake genoa)
@@ -74,6 +74,7 @@ cd "$REPO" || fail "no $REPO"
 # Resolve the ref in the YAFFT checkout, never in the submodule clone: the
 # submodule carries its own stale `master` branch, so resolving there silently
 # benchmarks whatever that branch last pointed at.
+: "${ADMIRAL_REF:?set ADMIRAL_REF to the admiral commit to benchmark}"
 REF_SHA=$(git -C "$YAFFT" rev-parse --verify -q "${ADMIRAL_REF}^{commit}") \
   || fail "cannot resolve ADMIRAL_REF=$ADMIRAL_REF in $YAFFT"
 git -C extern/admiral fetch -q "$YAFFT" "$REF_SHA" 2>/dev/null \
