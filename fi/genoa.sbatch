@@ -9,7 +9,7 @@
 #SBATCH --time=01:30:00   # rehearsal 00:20:02 at 416 cells (7040373); grid-doubled estimate ~38 min -> holds at 2.4x
 
 module purge
-module load modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0
+module load modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0
 module list
 lscpu | grep 'Model name'
 

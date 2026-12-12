@@ -39,7 +39,7 @@
 set -uo pipefail
 
 module purge
-module load modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0
+module load modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0
 module list 2>&1
 
 BT=$SLURM_SUBMIT_DIR/../../build-perf-rome

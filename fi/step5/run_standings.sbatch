@@ -54,12 +54,12 @@ export CCACHE_DIR="$SCRATCH/ccache" XDG_CACHE_HOME="$SCRATCH/xdg"
 log() { echo "[$(date '+%H:%M:%S')] $*"; }
 
 # --- toolchain: gcc 14.3.0 is the version compatible with MKL 2026.0.0 under
-# modules/2.5-beta1 on this Lmod tree (matches the gcc/fftw/mkl combo fft_bench's
+# modules/2.5-20261027 on this Lmod tree (matches the gcc/fftw/mkl combo fft_bench's
 # README documents); load modules INSIDE this script, the env does not persist. ---
 set +u  # lmod's setup.sh reads ENABLE_LMOD unset in a bare (--export=NONE) environment
 source /etc/profile.d/modules.sh
 module purge --force >/dev/null 2>&1 || true
-module load modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2
+module load modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2
 set -u
 unset NINJA_STATUS
 log "toolchain: $(g++ --version | head -1), $(cmake --version | head -1) ($(command -v cmake)), ninja $(ninja --version) ($(command -v ninja)), MKLROOT=$MKLROOT"

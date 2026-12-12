@@ -28,13 +28,13 @@ BASE_SHA=b5aa45c69c705dc845ee23fa5c3c4b999a4b9f81
 WORK=${TMPDIR:-/tmp}/tiny_ab.$SLURM_JOB_ID
 
 source /etc/profile.d/modules.sh
-# A worker's default module tree carries neither gcc 14 nor cmake; `modules/2.5-beta1` is what
+# A worker's default module tree carries neither gcc 14 nor cmake; `modules/2.5-20261027` is what
 # exposes them, and every other job here loads it first. Job 7020427 skipped it and died in
 # under a second with "no gcc module". Never pipe `module`: it is a shell function, and a pipe
 # runs it in a subshell that discards the environment changes while still exiting 0.
 module purge >/dev/null 2>&1
-module load modules/2.5-beta1 >/dev/null 2>&1 \
-  || { echo "TINY_AB_FAIL: no modules/2.5-beta1"; exit 1; }
+module load modules/2.5-20261027 >/dev/null 2>&1 \
+  || { echo "TINY_AB_FAIL: no modules/2.5-20261027"; exit 1; }
 module load gcc/14.3.0 cmake/3.31.11 ninja/1.13.2 >/dev/null 2>&1 \
   || { echo "TINY_AB_FAIL: no gcc/cmake/ninja"; exit 1; }
 # A name that resolves on PATH is not a tool that works. Ask each one its own version.

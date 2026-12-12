@@ -40,12 +40,12 @@ case "$CLASS" in
   *) echo "GRANULE_AB_FAIL: unknown CLASS=$CLASS (expected rome|icelake|genoa)"; exit 1 ;;
 esac
 
-# --- toolchain (tiny_ab.sbatch precedent: modules/2.5-beta1 is what exposes
+# --- toolchain (tiny_ab.sbatch precedent: modules/2.5-20261027 is what exposes
 # gcc 14 + cmake on a worker; never pipe `module`, it is a shell function) ----
 source /etc/profile.d/modules.sh
 module purge >/dev/null 2>&1
-module load modules/2.5-beta1 >/dev/null 2>&1 \
-  || { echo "GRANULE_AB_FAIL: no modules/2.5-beta1"; exit 1; }
+module load modules/2.5-20261027 >/dev/null 2>&1 \
+  || { echo "GRANULE_AB_FAIL: no modules/2.5-20261027"; exit 1; }
 module load gcc/14.3.0 cmake/3.31.11 ninja/1.13.2 >/dev/null 2>&1 \
   || { echo "GRANULE_AB_FAIL: no gcc/cmake/ninja"; exit 1; }
 for t in "g++ -dumpversion" "cmake --version" "ninja --version"; do

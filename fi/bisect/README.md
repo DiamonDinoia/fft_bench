@@ -110,9 +110,9 @@ the top of every probe (rome/admiral_cell a579b3d4..., rome/admiral_bench 46f7f0
 
 - Module set mirrored verbatim from fi/submit_all.sh:
   `module load gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2`
-  (on top of `modules/2.5-beta1`), so bisect binaries are toolchain-parity with the
+  (on top of `modules/2.5-20261027`), so bisect binaries are toolchain-parity with the
   sweep binaries. The probe job itself loads the runtime set from fi/anchor/probe.sbatch:
-  `module load modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0`.
+  `module load modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0`.
 - Per-sha build trees keep provenance (`.admiral_sha`, `BISECT_META` with md5s). A
   build dir refuses reuse under a different sha; `rm -rf build-bisect-rome-<sha7>` by
   hand to redo one. After the close, prune the whole `build-bisect-*` set.

@@ -71,11 +71,11 @@ declare -A CAP_OF=([rome]=128 [icelake]=64 [genoa]=96)
 CAP=${CAP_OF[$CLASS]:-}
 [[ -n $CAP ]] || fail "unknown CLASS=$CLASS (expected rome|icelake|genoa)"
 
-# --- toolchain (tiny_ab.sbatch precedent: modules/2.5-beta1 exposes gcc 14 +
+# --- toolchain (tiny_ab.sbatch precedent: modules/2.5-20261027 exposes gcc 14 +
 # cmake on a worker; never pipe `module`, it is a shell function) -------------
 source /etc/profile.d/modules.sh
 module purge >/dev/null 2>&1
-module load modules/2.5-beta1 >/dev/null 2>&1 || fail "no modules/2.5-beta1"
+module load modules/2.5-20261027 >/dev/null 2>&1 || fail "no modules/2.5-20261027"
 module load gcc/14.3.0 cmake/3.31.11 ninja/1.13.2 >/dev/null 2>&1 \
   || fail "no gcc/cmake/ninja"
 for t in "g++ -dumpversion" "cmake --version" "ninja --version"; do

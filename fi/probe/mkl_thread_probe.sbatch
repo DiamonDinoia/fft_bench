@@ -31,7 +31,7 @@ set -uo pipefail
 
 source /etc/profile.d/modules.sh >/dev/null 2>&1
 module purge >/dev/null 2>&1
-module load modules/2.5-beta1 gcc/14.3.0 intel-oneapi-mkl/2026.0.0 >/dev/null 2>&1 \
+module load modules/2.5-20261027 gcc/14.3.0 intel-oneapi-mkl/2026.0.0 >/dev/null 2>&1 \
     || { echo "MKL_THR_FAIL: no gcc/mkl module"; exit 1; }
 g++ -dumpversion >/dev/null 2>&1 || { echo "MKL_THR_FAIL: g++ does not run"; exit 1; }
 

@@ -142,7 +142,7 @@ source /etc/profile.d/modules.sh 2>/dev/null || { echo "FAIL: no Lmod on this ho
 module --force purge >/dev/null 2>&1
 # Never pipe `module`: it is a shell function, and a pipe runs it in a subshell
 # that throws the environment changes away while still exiting 0.
-module load modules/2.5-beta1 >/dev/null 2>&1 || { echo "FAIL: module load modules/2.5-beta1" >&2; exit 1; }
+module load modules/2.5-20261027 >/dev/null 2>&1 || { echo "FAIL: module load modules/2.5-20261027" >&2; exit 1; }
 module load gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2 \
   >/dev/null 2>&1 || { echo "FAIL: module load toolchain" >&2; exit 1; }
 unset NINJA_STATUS

@@ -76,7 +76,7 @@ grep -q 'Rocky Linux release 9' /etc/redhat-release \
 
 source /etc/profile.d/modules.sh 2>/dev/null || fail "no Lmod on this host"
 module --force purge >/dev/null 2>&1
-module load modules/2.5-beta1 >/dev/null 2>&1 || fail "module load modules/2.5-beta1"
+module load modules/2.5-20261027 >/dev/null 2>&1 || fail "module load modules/2.5-20261027"
 # Mirrored verbatim from fi/submit_all.sh (module load line), so bisect binaries are
 # toolchain-parity with the sweep binaries:
 module load gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2 \
@@ -185,7 +185,7 @@ log "smoke: admiral_cell (2,64) -> ${ONE} us"
   echo "sha=$FULL"
   echo "class=$CLASS arch=${ARCH_OF[$CLASS]}"
   echo "built=$(date -Is) host=$(hostname)"
-  echo "modules: modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2"
+  echo "modules: modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2"
   md5sum "$BT/admiral_bench" "$BT/admiral_cell"
 } > "$BT/BISECT_META" || fail "write $BT/BISECT_META"
 

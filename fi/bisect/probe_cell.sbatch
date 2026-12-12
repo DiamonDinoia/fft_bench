@@ -39,7 +39,7 @@ RUN=$RUN_DIR/$SHA7
 mkdir -p "$RUN/raw" || { echo "BISECT_FAIL: mkdir $RUN"; exit 1; }
 
 module purge
-module load modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 \
+module load modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 \
   || { echo "BISECT_FAIL: toolchain modules did not load"; exit 1; }
 export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1

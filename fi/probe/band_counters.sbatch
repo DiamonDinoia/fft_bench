@@ -62,7 +62,7 @@ done
 # image's, and libfftw3): loaded before any ldd or measured work.
 source /etc/profile.d/modules.sh 2>/dev/null || fail "no Lmod on this node"
 module purge >/dev/null 2>&1
-module load modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 >/dev/null 2>&1 \
+module load modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 >/dev/null 2>&1 \
   || fail "module load of the gcc/fftw toolchain"
 
 # Binary table from BACKENDS: token -> <token>_cell, as built login-side.

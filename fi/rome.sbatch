@@ -9,7 +9,7 @@
 #SBATCH --time=02:30:00   # rehearsal 00:51:06 at 416 cells (7039551); the 71/56-cell grid (006c03e) nearly doubles cells to 787 -> est 96.6 min; 1.55x headroom, re-derive after the first grid-carrying sweep
 
 module purge
-module load modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0
+module load modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0
 module list
 lscpu | grep 'Model name'
 

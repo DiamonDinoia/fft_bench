@@ -83,7 +83,7 @@ trap copyback EXIT
 set +u  # lmod's setup.sh reads ENABLE_LMOD unset under --export=NONE
 source /etc/profile.d/modules.sh
 module purge --force >/dev/null 2>&1 || true
-module load modules/2.5-beta1 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2
+module load modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0 cmake/3.31.11 ninja/1.13.2
 set -u
 # mkl era: cluster legs keep intel-oneapi-mkl/2026.0.0 for era continuity with every cluster
 # anchor (fftfix round-0 decision; SPR alone runs 2024.2.2 locally).
