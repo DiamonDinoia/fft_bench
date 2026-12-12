@@ -20,11 +20,10 @@ lscpu | grep 'Model name'
 FFT_BENCH_PATH=$SLURM_SUBMIT_DIR/../build-rome
 
 export OMP_NUM_THREADS=128
-export OMP_PROC_BIND=spread
-export OMP_PLACES=threads
+# No OpenMP binding: OMP_PROC_BIND=spread OMP_PLACES=threads stops the libgomp arms from scaling (README).
 taskset -c 0-127 $FFT_BENCH_PATH/mkl_omp_bench --benchmark_out=mkl-omp-rome.json --benchmark_out_format=json --benchmark_time_unit=us
 taskset -c 0-127 $FFT_BENCH_PATH/fftw3_omp_bench --benchmark_out=fftw3-omp-rome.json --benchmark_out_format=json --benchmark_time_unit=us
-OMP_PROC_BIND= OMP_PLACES= OMP_WAIT_POLICY=passive taskset -c 0-127 $FFT_BENCH_PATH/ducc_omp_bench --benchmark_out=ducc-omp-rome.json --benchmark_out_format=json --benchmark_time_unit=us
+OMP_WAIT_POLICY=passive taskset -c 0-127 $FFT_BENCH_PATH/ducc_omp_bench --benchmark_out=ducc-omp-rome.json --benchmark_out_format=json --benchmark_time_unit=us
 taskset -c 0-127 $FFT_BENCH_PATH/sleef_bench --benchmark_out=sleef-omp-rome.json --benchmark_out_format=json --benchmark_time_unit=us
 taskset -c 0-127 $FFT_BENCH_PATH/admiral_omp_bench --benchmark_out=admiral-omp-rome.json --benchmark_out_format=json --benchmark_time_unit=us
 

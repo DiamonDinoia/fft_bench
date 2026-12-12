@@ -36,8 +36,6 @@ icelake 64, genoa 96 (SMT off):
 
 ```
 export OMP_NUM_THREADS=<cores per node>
-export OMP_PROC_BIND=spread
-export OMP_PLACES=threads
 
 taskset -c 0-$((OMP_NUM_THREADS-1)) blah_bench args
 ```
@@ -51,11 +49,26 @@ difference from the libraries is that admiral prices the wake cost against the w
 per pass and drops to fewer threads, or to serial, on its own where a thread pool
 costs more than it saves.
 
-Known issue: **FFTW3 multi-threaded does not terminate on genoa.** `FFTW_MEASURE`
-planning at 96 threads burns 99% of a single core for hours (one transform size
-clocked past two hours of pure planning) while the same block completes in 13-24 min
-on icelake and rome. `fftw3_omp` is therefore omitted from the genoa runs; FFTW3
-OpenMP results are unaffected on the other two machines.
+The OpenMP arms run with the runtime defaults: no `OMP_PROC_BIND`, no `OMP_PLACES`, no
+`OMP_WAIT_POLICY` (ducc keeps `OMP_WAIT_POLICY=passive`, which its own pool ignores).
+
+Known issue (fixed 2026-12-11): **OpenMP binding stopped the OpenMP arms from scaling.**
+Every sweep before 2026-12-11 set `OMP_PROC_BIND=spread OMP_PLACES=threads`. On rome at 128
+threads, 1-D 2^20 f64 then read 21715 us (mkl), 24888 us (fftw3) and 34777 us (sleef) per
+call, against 2593, 3387 and 3951 us without the binding; serial mkl reads 1.4e4 us. mkl 3-D
+16^3 read 2.6e5 us bound against 46 us unbound. On icelake, mkl scaled under both, while
+fftw3 and sleef scale only without the binding: the geomean over all cells of serial time
+over threaded time is 0.065 and 0.52 in the 2026-09-16 sweep, 0.93 and 1.80 in this one.
+Under the binding, the MKL threading layer (GNU or Intel) makes no difference.
+`OMP_WAIT_POLICY=passive` helps sleef and makes fftw3 3x to 7x slower at small sizes, so the
+sweep sets neither. Without the binding, small cells show stalls of 25 to 60 ms per call
+that move from cell to cell between runs. The cause of both effects is not established.
+
+Known issue: **FFTW3 multi-threaded is too slow to plan on genoa.** With the binding,
+`FFTW_MEASURE` planning at 96 threads ran for more than two hours without finishing one
+transform size. Without the binding it finished 16 of 71 cells (1-D 2^8 to 2^23) before the 45 min limit of
+the arm stopped it in 1-D 2^24 (Slurm job 7666180); rome finishes all 71 in 19 min.
+`fftw3_omp` is therefore omitted from the genoa runs.
 
 Known issue (fixed 2026-09-16): **MKL's FFTW3-compatibility wrapper is broken when
 threaded.** Measured through `fftw_plan_with_nthreads` + `fftw_execute`, every mkl cell
