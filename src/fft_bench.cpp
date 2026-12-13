@@ -41,6 +41,7 @@ extern "C" {
 #include <ducc0/infra/mav.cc>
 #include <ducc0/infra/threading.cc>
 #include <ducc0/infra/string_utils.cc>
+#include <ducc0/infra/system.cc>
 #elif FFT_BENCH_ADMIRAL
 #include <array>
 
