@@ -3,7 +3,7 @@ FFTW3 run in FFTW_MEASURE mode. FFTW_PATIENT is death, and I wanted to give it a
 
 | MKL      | FFTW   | KISS             | Pocket   | DUCC              | Sleef         | Admiral |
 |----------|--------|------------------|----------|-------------------|---------------|---------|
-| 2026.0.0 | 3.3.11 | v131-101-ge5e3fac| 81d171a6 | 0.41.1-72-g9919ab6| 3.9.0-41-g7623d6c | fa19975 |
+| 2026.0.0 | 3.3.11 | v131-101-ge5e3fac| 81d171a6 | 0.42.0-252-g40f0173| 3.9.0-41-g7623d6c | a5efb34 |
 
 FFTW3, MKL and gcc come from the cluster's Lmod modules (`modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0`); the module's FFTW3 carries the
 OpenMP threading library, which `fftw3_omp_bench` links. Machines: Intel Xeon Platinum 8362 (icelake), AMD EPYC 7742 (rome), AMD EPYC 9474F (genoa).
@@ -94,23 +94,26 @@ rome 0.99x with the declaration against 6.03x without it, genoa 0.98x against 22
 `DFTI_THREAD_LIMIT`. Every mkl-omp number for rome and genoa in the 2026-09-16 sweep is
 therefore invalid.
 
-The charts come from the 2026-12-11 sweep, one node per machine (Slurm jobs: rome 7667002,
-genoa 7667145, icelake 7667267). The admiral arms ran again at fa19975 in one job per machine
-(rome 7667592, genoa 7667603, icelake 7667600), on another node of the same class. On genoa,
-pocket_bench on that node reads 0.995 of the sweep node's time (geomean over 18 cells). On
-all three classes, admiral cells under 50 us read 1.00 of the same commit on a third node
-(rome 0.997, genoa 1.005, icelake 1.004). One genoa node read 1.29 in that check and was
-excluded.
+The charts come from the 2026-12-13 sweep, one node per machine (Slurm jobs: rome 7684717,
+genoa 7684698, icelake 7684890), with admiral a5efb34 and ducc master of 2026-12-09 in every
+arm. Each job runs the serial admiral arm twice, back to back: the second run over the first
+reads 1.006 (rome), 1.001 (genoa) and 0.998 (icelake), geomean over 71 cells. Serial ducc is
+faster than the 0.41.1-72 of the 2026-12-11 sweep: serial admiral over serial ducc moves from
+0.491 to 0.709 on rome and from 0.366 to 0.541 on icelake, while serial admiral reads 1.003 and
+0.980 of its own 2026-12-11 time (geomean over 71 cells; the genoa jsons of that sweep were not
+kept). Threaded arms vary more from run to run than serial arms. Against a sweep of the same
+afternoon on other nodes, the geomean of each threaded arm moved by 0.57x to 1.07x and that of
+each serial arm by 0.98x to 1.07x; one cell of threaded fftw3 on rome moved by 600x.
 
 Speedup of each threaded arm over its serial arm in this sweep, geomean over the cells the
-library runs. Without the binding, threaded fftw3 and sleef are still slower than serial on
-rome:
+library runs. Without the binding, threaded mkl, fftw3 and sleef are still slower than serial
+on rome:
 
 | machine | mkl | fftw3 | sleef | ducc | admiral |
 |---|---|---|---|---|---|
-| icelake | 3.78 | 0.93 | 1.80 | 1.71 | 2.45 |
-| rome | 1.00 | 0.15 | 0.35 | 1.35 | 2.05 |
-| genoa | 2.19 | not run | 1.01 | 1.69 | 3.02 |
+| icelake | 3.89 | 1.19 | 1.83 | 1.43 | 3.57 |
+| rome | 0.92 | 0.11 | 0.48 | 1.12 | 2.26 |
+| genoa | 2.14 | not run | 1.10 | 1.40 | 3.26 |
 
 Note that KISS has openmp enabled, but I didn't do a separate build for it. Given its
 performance, I am happy to ignore it. Pocket is single-threaded only. So the
