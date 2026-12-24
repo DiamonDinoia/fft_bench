@@ -16,8 +16,6 @@
 // Either setting reports AnonHugePages from /proc/self/status after the transforms, which is
 // what separates "the pages did not change the time" from "the pages did not change".
 //
-// PERF_CELL_DEBUG=<n> sets admiral's plan trace level, so a run records the route it timed.
-// It prints once per EXECUTE, not once per plan, so never set it for a measured run.
 // PERF_CELL_WISDOM=<file> imports and exports FFTW wisdom, so FFTW_MEASURE is paid once
 // per size instead of once per process. MKL's fftw3 shim ignores it.
 //
@@ -149,13 +147,10 @@ int main(int argc, char** argv) {
     fftw_destroy_plan(p);
 #elif defined(FFT_BENCH_ADMIRAL)
     std::vector<std::size_t> ashape(shape.begin(), shape.end());
-    // PERF_CELL_DEBUG traces the elected route, so a counter run can record which path it timed.
-    const char* dbg = std::getenv("PERF_CELL_DEBUG");
     const admiral::plan<double> p(
         admiral::span<const std::size_t>(ashape.data(), ashape.size()),
         {.nthreads = static_cast<std::size_t>(nthreads),
-         .eff = admiral::effort::measure,
-         .debug = dbg ? static_cast<unsigned>(std::atoi(dbg)) : 0u});
+         .eff = admiral::effort::measure});
     fill(vin);
     for (int q = 0; q < rounds; ++q) {
         const auto t0 = clock::now();
