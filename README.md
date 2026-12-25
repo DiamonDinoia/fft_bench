@@ -3,7 +3,7 @@ FFTW3 run in FFTW_MEASURE mode. FFTW_PATIENT is death, and I wanted to give it a
 
 | MKL      | FFTW   | KISS             | Pocket   | DUCC              | Sleef         | Admiral |
 |----------|--------|------------------|----------|-------------------|---------------|---------|
-| 2026.0.0 | 3.3.11 | v131-101-ge5e3fac| 81d171a6 | 0.42.0-252-g40f0173| 3.9.0-41-g7623d6c | b8271ef |
+| 2026.0.0 | 3.3.11 | v131-101-ge5e3fac| 81d171a6 | 0.42.0-252-g40f0173| 3.9.0-41-g7623d6c | 35e10ac |
 
 FFTW3, MKL and gcc come from the cluster's Lmod modules (`modules/2.5-20261027 gcc/14.3.0 fftw/3.3.11 intel-oneapi-mkl/2026.0.0`); the module's FFTW3 carries the
 OpenMP threading library, which `fftw3_omp_bench` links. Machines: Intel Xeon Platinum 8362 (icelake), AMD EPYC 7742 (rome), AMD EPYC 9474F (genoa).
@@ -95,49 +95,44 @@ rome 0.99x with the declaration against 6.03x without it, genoa 0.98x against 22
 `DFTI_THREAD_LIMIT`. Every mkl-omp number for rome and genoa in the 2026-09-16 sweep is
 therefore invalid.
 
-The charts come from the 2026-12-24 sweep, one node per machine (Slurm jobs: rome 7778919,
-genoa 7778926, icelake 7778922), with admiral b8271ef. Each job runs the serial admiral arm
-twice, back to back: the second run over the first reads 0.998 (rome), 0.996 (genoa) and 0.997
+The charts come from the 2026-12-25 sweep, one node per machine (Slurm jobs: rome 7783317,
+genoa 7783301, icelake 7783304), with admiral 35e10ac. Each job runs the serial admiral arm
+twice, back to back: the second run over the first reads 0.998 (rome), 1.011 (genoa) and 1.000
 (icelake), geomean over 71 cells.
 
 After the sweep, each job ran the admiral a5efb34 binaries of the 2026-12-13 sweep against the
-b8271ef binaries on the same node, four runs each in the order old, new, new, old, old, new,
-new, old. Time of b8271ef over a5efb34 (medians of the four runs), geomean over 71 cells, with
+35e10ac binaries on the same node, four runs each in the order old, new, new, old, old, new,
+new, old. Time of 35e10ac over a5efb34 (medians of the four runs), geomean over 71 cells, with
 the smallest and the largest cell:
 
 | machine | serial | threaded |
 |---|---|---|
-| icelake | 0.984 (0.76 to 1.12) | 0.973 (0.48 to 1.10) |
-| rome | 0.963 (0.51 to 1.15) | 0.948 (0.55 to 1.34) |
-| genoa | 0.982 (0.72 to 1.29) | 0.956 (0.56 to 1.29) |
+| icelake | 0.980 (0.76 to 1.05) | 0.978 (0.48 to 1.14) |
+| rome | 0.955 (0.51 to 1.04) | 0.977 (0.72 to 1.35) |
+| genoa | 0.972 (0.77 to 1.09) | 0.984 (0.54 to 1.39) |
 
 A single cell can move with no change of the library. The kernel puts the arrays of the benchmark
-on 4 KiB or on 2 MiB pages, which depends on the history of the heap. The 1.29 of genoa is such
-a cell: 64^3 f32 takes 390 us on 4 KiB pages and 540 us on 2 MiB pages with both versions. On
-rome, the order in which the linker puts the functions moves serial 64^2 f32 from 6.8 to 9.6 us.
-A threaded run of either version can take 1.5 to 3 times the least time of its cell. On rome the
-threaded cells from 2^22 to 2^25 depend on the NUMA node of the arrays. One thread touches them
-first, so all pages are on one node. With `numactl --interleave=all` 2^22 f64 takes 5.9 ms, not
-11.4 ms.
+on 4 KiB or on 2 MiB pages, which depends on the history of the heap. The 1.09 of genoa is such
+a cell: with fixed pages 256^2 f64 takes 143 to 147 us on 4 KiB pages and 162 to 163 us on 2 MiB
+pages with a5efb34 and b8271ef. A threaded run of either version can take 1.5 to 3 times the
+least time of its cell. On rome the threaded cells from 2^22 to 2^25 depend on the NUMA node of
+the arrays. One thread touches them first, so all pages are on one node. With
+`numactl --interleave=all` 2^22 f64 takes 5.9 ms, not 11.4 ms.
 
-The serial 2^19 f64 cell of rome has a second cause. admiral times two routes in each process and
-keeps the faster one, and `b8271ef` did not make a stable choice there: two of the four A/B runs
-took 6.0 ms, the other two and the charts 4.7 ms. admiral `098f1b8` removes the cause.
-
-Threaded arms vary more from run to run than serial arms. From the 2026-12-13 sweep to this one,
-on other nodes with the same library versions, the geomean of each serial arm other than admiral
-moved by 0.94x to 1.02x and that of each threaded arm by 0.87x to 1.34x. One cell of threaded
-fftw3 on rome moved by 605x, and one of threaded sleef by 214x.
+Threaded arms vary more from run to run than serial arms. From the 2026-12-13 sweep to the one
+of 2026-12-24, on other nodes with the same library versions, the geomean of each serial arm
+other than admiral moved by 0.94x to 1.02x and that of each threaded arm by 0.87x to 1.34x. One
+cell of threaded fftw3 on rome moved by 605x, and one of threaded sleef by 214x.
 
 Speedup of each threaded arm over its serial arm in this sweep, geomean over the cells the
-library runs. Without the binding, threaded mkl, fftw3 and sleef are still slower than serial
-on rome, and threaded sleef on genoa:
+library runs. Without the binding, threaded fftw3 and sleef are still slower than serial on
+rome:
 
 | machine | mkl | fftw3 | sleef | ducc | admiral |
 |---|---|---|---|---|---|
-| icelake | 3.84 | 1.22 | 1.90 | 1.46 | 3.66 |
-| rome | 0.92 | 0.12 | 0.44 | 1.15 | 2.23 |
-| genoa | 2.18 | not run | 0.81 | 1.39 | 3.49 |
+| icelake | 3.76 | 1.09 | 1.59 | 1.94 | 3.53 |
+| rome | 1.05 | 0.10 | 0.55 | 1.19 | 2.32 |
+| genoa | 2.69 | not run | 1.15 | 1.47 | 3.51 |
 
 Note that KISS has openmp enabled, but I didn't do a separate build for it. Given its
 performance, I am happy to ignore it. Pocket is single-threaded only. So the
